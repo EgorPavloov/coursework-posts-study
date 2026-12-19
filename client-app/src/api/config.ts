@@ -1,2 +1,3 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+// Все запросы идут через Vite proxy (см. vite.config.ts),
+// поэтому используем относительные пути.
+export const API_BASE_URL = '';

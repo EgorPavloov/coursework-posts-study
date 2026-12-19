@@ -1,29 +1,23 @@
-import { getCurrentUser, isAuthenticated, logout } from '../../api/auth';
+import { isAuthenticated, logout } from '../../api/auth';
 import { navigateTo } from '../../router/router';
 import { el } from '../dom';
 
 export function createNavbar(): HTMLElement {
   const nav = el('nav', 'navbar');
-  const brand = el('a', 'navbar-brand', 'Блог');
+  const brand = el('a', 'navbar-brand', 'Панель управления');
   brand.href = '#/';
   nav.appendChild(brand);
 
   const links = el('div', 'navbar-links');
 
   if (isAuthenticated()) {
-    const list = el('a', undefined, 'Посты');
+    const list = el('a', undefined, 'Товары');
     list.href = '#/';
     links.appendChild(list);
 
-    const create = el('a', undefined, 'Создать');
+    const create = el('a', undefined, 'Создать товар');
     create.href = '#/create';
     links.appendChild(create);
-
-    const user = getCurrentUser();
-
-    if (user) {
-      links.appendChild(el('span', 'navbar-user', user.name));
-    }
 
     const logoutButton = el('button', 'btn btn-secondary', 'Выйти');
     logoutButton.type = 'button';
@@ -31,7 +25,6 @@ export function createNavbar(): HTMLElement {
       await logout();
       navigateTo('/login');
     });
-
     links.appendChild(logoutButton);
   } else {
     const loginLink = el('a', undefined, 'Войти');

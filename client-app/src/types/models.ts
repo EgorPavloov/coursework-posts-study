@@ -1,26 +1,15 @@
-export interface User {
-    id: number;
-    username: string;
-    name: string;
-  }
-  
-  export interface AuthResponse {
-    token: string;
-    user: User;
-  }
-  
-  export interface Post {
-    id: number;
-    title: string;
-    body: string;
-  }
-  
-  export interface CreatePostPayload {
-    title: string;
-    body: string;
-  }
-  
-  export interface UpdatePostPayload {
-    title: string;
-    body: string;
-  }
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  imagePath: string | null;
+}
+
+export interface CreateProductPayload {
+  name: string;
+  price: number;
+}
+
+export interface LoginResponse {
+  token: string;
+}

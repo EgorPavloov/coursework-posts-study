@@ -1,18 +1,15 @@
 import { API_BASE_URL } from './config';
-import type { AuthResponse, User } from '../types/models';
+import type { LoginResponse } from '../types/models';
 
 let token: string | null = null;
-let currentUser: User | null = null;
+let currentUsername: string | null = null;
 
 export function getToken(): string | null {
   return token;
 }
 
 export function getAuthHeader(): Record<string, string> {
-  if (!token) {
-    return {};
-  }
-
+  if (!token) return {};
   return { Authorization: `Bearer ${token}` };
 }
 
@@ -20,41 +17,44 @@ export function isAuthenticated(): boolean {
   return token !== null;
 }
 
-export function getCurrentUser(): User | null {
-  return currentUser;
+export function getCurrentUser(): { username: string } | null {
+  return currentUsername ? { username: currentUsername } : null;
 }
 
 export function clearAuth(): void {
   token = null;
-  currentUser = null;
+  currentUsername = null;
 }
 
-export async function login(
-  username: string,
-  password: string
-): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+export async function login(username: string, password: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
   });
 
   if (!response.ok) {
+    // C# Unauthorized("...") возвращает text/plain — пробуем и JSON, и текст
     let message = 'Ошибка входа';
-
     try {
-      const body = (await response.json()) as { message?: string };
-      message = body.message ?? message;
+      const text = await response.text();
+      if (text) {
+        try {
+          const parsed = JSON.parse(text) as { message?: string; Message?: string };
+          message = parsed.message ?? parsed.Message ?? text;
+        } catch {
+          message = text;
+        }
+      }
     } catch {
-      /* ответ не JSON */
+      /* ignore */
     }
-
     throw new Error(message);
   }
 
-  const data = (await response.json()) as AuthResponse;
+  const data = (await response.json()) as LoginResponse;
   token = data.token;
-  currentUser = data.user;
+  currentUsername = username;
 }
 
 export async function logout(): Promise<void> {

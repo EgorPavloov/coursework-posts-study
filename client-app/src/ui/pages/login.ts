@@ -33,7 +33,7 @@ export function renderLogin(container: HTMLElement): void {
 
   form.append(usernameLabel, passwordLabel, error, submit);
 
-  const hint = el('p', 'hint', 'Тестовый вход: admin / admin123');
+  const hint = el('p', 'hint', 'Тестовый вход: admin / 123');
   wrapper.append(title, form, hint);
   container.appendChild(wrapper);
 
